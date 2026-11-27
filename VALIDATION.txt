@@ -18,8 +18,10 @@ Actual contact resolution is blocked by local_initialization_required because
 no account key has been imported. No chat messages or Keychain secrets have
 been read. No background watcher has been installed.
 
-Remote GitHub fork and push remain pending browser sign-in. The connector can
-identify the account but has no repository-fork endpoint; gh is not logged in.
+Remote fork created: https://github.com/yingu92/wechat-local
+Source commit 1a3e83a pushed to the fork's main branch through GitHub SSH.
+Installed CLI identifies this commit and security_profile=local; seven installed
+policy checks passed again after the remote push.
 Privileged bootstrap is pending local human authorization; sudo -n reports
 that a password is required. Mac native control was blocked by the lock screen.
 
