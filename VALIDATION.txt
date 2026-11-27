@@ -41,3 +41,8 @@ Local image decoding has a dedicated fixed-root cache writer. Source DBs and
 source image files remain readonly; generic cache writers, network downloads
 and automatic key extraction remain blocked. CLI tests and go vet passed,
 including a synthetic encrypted-image fixture and a symlink-escape fixture.
+The installed local build passed all seven policy probes. After the user
+authorized the new binary in Keychain, four existing image messages decoded
+successfully and were visually inspected. FFmpeg was installed for local WXGF
+original conversion; no remote message-image download was needed. Personal
+images, messages and account identifiers are not included in this repository.
