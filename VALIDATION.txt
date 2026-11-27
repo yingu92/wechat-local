@@ -14,23 +14,30 @@ Installed command: ~/.local/bin/wechat-local
 Installed helper: ~/.local/bin/wxkey-local
 Installation: ~/.local/share/wechat-local
 
-Actual contact resolution is blocked by local_initialization_required because
-no account key has been imported. No chat messages or Keychain secrets have
-been read. No background watcher has been installed.
+Manual bootstrap and Keychain migration subsequently succeeded. Contact
+resolution, text timeline reads, and an incremental cursor query passed on the
+local account. Runtime DB keys were removed from the plaintext config.
+No background watcher has been installed.
 
 Remote fork created: https://github.com/yingu92/wechat-local
 Source commit 1a3e83a pushed to the fork's main branch through GitHub SSH.
 Installed CLI identifies this commit and security_profile=local; seven installed
 policy checks passed again after the remote push.
-Privileged bootstrap is pending local human authorization; sudo -n reports
-that a password is required. Mac native control was blocked by the lock screen.
+Administrator passwords are not stored. Mac native control and Terminal access
+were unavailable during setup; the user performed the manual bootstrap.
 
-Not verified: bootstrap on this Mac; account read; incremental capture; screen
-lock persistence; unattended recovery; published binary reproducibility.
+Not verified: ongoing incremental capture; screen-lock persistence; unattended
+recovery; published binary reproducibility.
 
 Bootstrap failure follow-up:
 Observed managed shadow workspace owned by root with mode 0755, while cloning
 runs as the desktop user; no DB-key config was created. Fixed initialization
 to give only the verified managed workspace to the desktop user with mode 0700.
 Helper tests, the new real-directory regression fixture, and go vet passed.
-Actual root bootstrap and message reading still require a successful retry.
+The user retried successfully; subsequent normal-user reads passed.
+
+Image cache follow-up:
+Local image decoding has a dedicated fixed-root cache writer. Source DBs and
+source image files remain readonly; generic cache writers, network downloads
+and automatic key extraction remain blocked. CLI tests and go vet passed,
+including a synthetic encrypted-image fixture and a symlink-escape fixture.

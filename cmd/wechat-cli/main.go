@@ -4387,7 +4387,9 @@ func (s *server) decodeLocalImageForAgent(path string, siblingPaths []string) ma
 			out["decode_error"] = err.Error()
 			return out
 		}
-		if meta["source_format"] == "wxgf" && convertedPath != "" {
+		if localPolicyEnabled() {
+			decodedPath, err = s.writeLocalDecodedImage(decoded)
+		} else if meta["source_format"] == "wxgf" && convertedPath != "" {
 			decodedPath, err = writeMediaCacheFile(convertedPath, decoded)
 		} else {
 			decodedPath, err = s.writeDecodedMediaCache(path, decoded, ext)
