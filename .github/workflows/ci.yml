@@ -40,6 +40,12 @@ jobs:
         env:
           CGO_ENABLED: '0'
         run: go build -trimpath ./cmd/wechat-cli
+      - name: Verify local policy and vendored helper
+        if: runner.os == 'macOS'
+        run: |
+          (cd local/wxkey && go test ./... && go vet ./...)
+          python3 scripts/build-local.py
+          python3 scripts/verify-local.py --directory "$PWD/.build/local-dist"
       - name: Validate macOS installers and release boundaries
         if: runner.os == 'macOS'
         run: |

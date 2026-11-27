@@ -8,6 +8,7 @@ import (
 // CLI unit tests must never load the developer's configuration or Keychain.
 // Individual tests can still override HOME with t.Setenv.
 func TestMain(m *testing.M) {
+	securityProfile = "upstream" // upstream regression fixtures; local policy has dedicated tests
 	home, err := os.MkdirTemp("", "wechat-cli-unit-home-")
 	if err != nil {
 		panic(err)

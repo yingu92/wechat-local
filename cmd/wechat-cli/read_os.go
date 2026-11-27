@@ -447,6 +447,9 @@ func readOSCapabilities(dbReady, wcdbAvailable, cacheIndexExists bool) map[strin
 
 // firstKeySetupAction names the command so an agent can act on next_action alone.
 func firstKeySetupAction() string {
+	if localPolicyEnabled() {
+		return "A human must run " + readOSBootstrapCommand() + " locally, then wechat-local keychain migrate as the desktop user. This restarts WeChat temporarily; no administrator password is stored."
+	}
 	if runtime.GOOS == "windows" {
 		return "Run " + readOSBootstrapCommand() + " with WeChat logged in, then rerun the read command."
 	}
@@ -454,6 +457,9 @@ func firstKeySetupAction() string {
 }
 
 func readOSBootstrapCommand() string {
+	if localPolicyEnabled() {
+		return "sudo ~/.local/share/wechat-local/wxkey-local bootstrap"
+	}
 	if runtime.GOOS == "windows" {
 		return appName + ".exe cache refresh --force"
 	}

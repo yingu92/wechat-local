@@ -14,3 +14,7 @@
 __pycache__/
 *.pyc
 /receipts/
+
+/local/wxkey/.build/
+/local/wxkey/wxkey
+/local/wxkey/wxkey-local

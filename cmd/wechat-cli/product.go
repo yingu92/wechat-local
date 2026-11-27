@@ -9,11 +9,11 @@ import (
 var sourceCommit = "development"
 
 const (
-	appName       = "wechat-cli"
+	appName       = "wechat-local"
 	legacyAppName = "wx-mcp"
 	appVersion    = "2.0.9"
 
-	stateDirName       = ".wechat-cli"
+	stateDirName       = ".wechat-local"
 	legacyStateDirName = ".wx-mcp"
 )
 
@@ -36,6 +36,9 @@ func envBoolAny(names ...string) bool {
 }
 
 func strictReadOnlyMode() bool {
+	if localPolicyEnabled() {
+		return !localMaintenance
+	}
 	if strings.TrimSpace(os.Getenv("WECHAT_CLI_STRICT_READ_ONLY")) != "" {
 		return envBool("WECHAT_CLI_STRICT_READ_ONLY")
 	}

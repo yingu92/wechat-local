@@ -1,0 +1,27 @@
+Local validation — 2026-11-27
+
+Environment: macOS 26.5, arm64; Go 1.27.4; WeChat 4.1.15.
+
+PASS: CLI go test ./... with compiled pinned WCDB library.
+PASS: vendored wxkey go test ./....
+PASS: CLI and helper go vet ./....
+PASS: CLI go test -race ./... with pinned WCDB library.
+PASS: seven installed-binary policy checks via scripts/verify-local.py.
+PASS: version identifies security_profile=local.
+PASS: git diff --check.
+
+Installed command: ~/.local/bin/wechat-local
+Installed helper: ~/.local/bin/wxkey-local
+Installation: ~/.local/share/wechat-local
+
+Actual contact resolution is blocked by local_initialization_required because
+no account key has been imported. No chat messages or Keychain secrets have
+been read. No background watcher has been installed.
+
+Remote GitHub fork and push remain pending browser sign-in. The connector can
+identify the account but has no repository-fork endpoint; gh is not logged in.
+Privileged bootstrap is pending local human authorization; sudo -n reports
+that a password is required. Mac native control was blocked by the lock screen.
+
+Not verified: bootstrap on this Mac; account read; incremental capture; screen
+lock persistence; unattended recovery; published binary reproducibility.

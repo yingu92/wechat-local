@@ -68,7 +68,7 @@ func defaultStickerHostAllowed(host string) bool {
 }
 
 func stickerFetchEnabled() bool {
-	return !strictReadOnlyMode() && !strings.EqualFold(strings.TrimSpace(os.Getenv("WECHAT_CLI_STICKER_FETCH")), "off")
+	return !localPolicyEnabled() && !strictReadOnlyMode() && !strings.EqualFold(strings.TrimSpace(os.Getenv("WECHAT_CLI_STICKER_FETCH")), "off")
 }
 
 func (s *server) stickerCacheDir() (string, error) {

@@ -2837,7 +2837,7 @@ func TestDecodeLocalImageForAgentWritesDecodedPath(t *testing.T) {
 	if _, err := os.Stat(decodedPaths[0]); err != nil {
 		t.Fatalf("decoded path is not readable: %v", err)
 	}
-	if !strings.HasPrefix(decodedPaths[0], filepath.Join(home, ".wechat-cli", "media-cache", "wxid_test")) {
+	if !strings.HasPrefix(decodedPaths[0], filepath.Join(home, ".wechat-local", "media-cache", "wxid_test")) {
 		t.Fatalf("decoded path %q not under media cache", decodedPaths[0])
 	}
 	details, ok := res["local_path_details"].([]map[string]any)
@@ -2863,7 +2863,7 @@ func TestWriteDecodedMediaCacheStrictReadOnlyDoesNotCreateCache(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "strict_read_only") {
 		t.Fatalf("writeDecodedMediaCache error = %v, want strict_read_only", err)
 	}
-	if _, err := os.Stat(filepath.Join(home, ".wechat-cli")); !errors.Is(err, os.ErrNotExist) {
+	if _, err := os.Stat(filepath.Join(home, ".wechat-local")); !errors.Is(err, os.ErrNotExist) {
 		t.Fatalf("strict read-only created state dir or unexpected stat error: %v", err)
 	}
 }
@@ -3362,7 +3362,7 @@ func TestAcquireCacheRefreshLock(t *testing.T) {
 	if !acquired {
 		t.Fatalf("first lock acquire should succeed")
 	}
-	if _, err := os.Stat(filepath.Join(os.Getenv("HOME"), ".wechat-cli", "cache-refresh.lock")); err != nil {
+	if _, err := os.Stat(filepath.Join(os.Getenv("HOME"), ".wechat-local", "cache-refresh.lock")); err != nil {
 		t.Fatalf("lock dir missing at %s: %v", lockPath, err)
 	}
 	if _, err := os.Stat(filepath.Join(lockPath, cacheRefreshLockOwnerFile)); err != nil {
@@ -3387,7 +3387,7 @@ func TestAcquireCacheRefreshLock(t *testing.T) {
 func TestAcquireCacheRefreshLockRecoversLegacyEmptyLock(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
-	lockPath := filepath.Join(home, ".wechat-cli", "cache-refresh.lock")
+	lockPath := filepath.Join(home, ".wechat-local", "cache-refresh.lock")
 	if err := os.MkdirAll(lockPath, 0o700); err != nil {
 		t.Fatalf("mkdir legacy lock: %v", err)
 	}

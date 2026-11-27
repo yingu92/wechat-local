@@ -21,7 +21,7 @@ func wcdbLibraryCandidates() []string {
 		}
 	}
 	if home, err := os.UserHomeDir(); err == nil {
-		candidates = append(candidates, filepath.Join(home, ".config", "wxcli", "lib", "libWCDB.dylib"))
+		candidates = append(candidates, filepath.Join(home, ".config", "wechat-local", "lib", "libWCDB.dylib"))
 	}
 	return candidates
 }

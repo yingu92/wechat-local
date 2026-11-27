@@ -95,7 +95,7 @@ var cliCommandSpecs = []cliCommandSpec{
 	{Command: "archive", Usage: appName + " archive <create|validate|list|delete|restore>", Description: "Explicitly create, validate, list, quarantine-delete, or restore a private plaintext SQLite archive.", Examples: []string{appName + " archive create", appName + " archive validate ~/.wechat-cli/archives/<timestamp>", appName + " archive list"}},
 	{Command: "coverage", Tool: "read_os", Usage: appName + " coverage", Description: "Show the WeChat Read OS coverage matrix.", Examples: []string{appName + " coverage --pretty"}},
 	{Command: "workflows", Aliases: []string{"playbook", "recipes"}, Tool: "read_os", Usage: appName + " workflows", Description: "Show agent workflows and command recipes.", Examples: []string{appName + " workflows --pretty"}},
-	{Command: "update", Aliases: []string{"upgrade", "self-update", "self_update"}, Usage: appName + " update [--dry-run] [--tag vX.Y.Z] [--allow-downgrade]", Description: "Update an installed release to the latest GitHub release. Refuses to install an older version unless --allow-downgrade is given.", Examples: []string{appName + " update", appName + " update --dry-run"}},
+	{Command: "update", Aliases: []string{"upgrade", "self-update", "self_update"}, Usage: appName + " update [--dry-run] [--tag vX.Y.Z] [--allow-downgrade]", Description: "Disabled in local builds. Rebuild and reinstall reviewed source instead.", Examples: []string{appName + " update", appName + " update --dry-run"}},
 	{Command: "asr", Aliases: []string{"voice-asr", "voice_asr"}, Usage: appName + " asr <status|setup>", Description: "Check or install the optional local voice transcription runtime.", Examples: []string{appName + " asr status --pretty", appName + " asr setup --dry-run --pretty", appName + " asr setup"}},
 	{Command: "asr status", Usage: appName + " asr status", Description: "Show local voice ASR readiness without writing files.", Examples: []string{appName + " asr status --pretty"}},
 	{Command: "asr setup", Usage: appName + " asr setup [--dry-run] [--skip-model-download]", Description: "Install local voice transcription: whisper.cpp with large-v3-turbo on macOS (Metal), faster-whisper elsewhere (--model picks its size). Needs no human.", Examples: []string{appName + " asr setup --dry-run --pretty", appName + " asr setup", appName + " asr setup --skip-model-download"}},
@@ -152,9 +152,10 @@ func maybeRunCLI(args []string) bool {
 		return true
 	case "-v", "--version", "version":
 		writeCLISuccess("version", "version", map[string]any{
-			"name":    appName,
-			"version": appVersion,
-			"commit":  sourceCommit,
+			"name":             appName,
+			"version":          appVersion,
+			"commit":           sourceCommit,
+			"security_profile": securityProfile,
 		}, opts)
 		return true
 	case "tools", "list-tools", "list_tools":
@@ -610,6 +611,14 @@ func applyCLIShorthand(name string, flags map[string]any) {
 }
 
 func runToolResult(name string, flags map[string]any, command string) (any, string, error) {
+	if err := localPolicyToolError(name); err != nil {
+		return nil, "local_policy", err
+	}
+	previous := localMaintenance
+	if localPolicyEnabled() {
+		localMaintenance = localMaintenanceTool(name)
+	}
+	defer func() { localMaintenance = previous }()
 	applyCLIShorthand(name, flags)
 	if err := validateToolArgs(name, flags); err != nil {
 		return nil, cliErrorCode(err), err
@@ -1292,6 +1301,18 @@ type cliAdvice struct {
 }
 
 func cliErrorAdvice(errCode, message, tool, command string) cliAdvice {
+	if localPolicyEnabled() {
+		if strings.Contains(message, "local_initialization_required") || strings.Contains(message, "no enc_key") || errCode == "db_keys_missing" {
+			return cliAdvice{NextAction: "A human must authorize wxkey-local bootstrap in a local terminal, then migrate the DB keys as the desktop user. No administrator password is stored.", SuggestedCommands: []string{readOSBootstrapCommand(), appName + " keychain migrate"}}
+		}
+		switch errCode {
+		case "keychain_access_required", "keychain_authorization_denied":
+			return cliAdvice{NextAction: "Explicitly authorize this binary in the local macOS dialog; do not restart WeChat or re-extract keys automatically.", SuggestedCommands: []string{appName + " keychain authorize --interactive"}}
+		case "local_policy", "strict_read_only_blocked", "asr_setup_failed":
+			return cliAdvice{NextAction: "This operation is disabled by the local security policy. See the fork README; environment variables cannot disable the policy."}
+		}
+	}
+
 	msg := strings.ToLower(message)
 	cmd := cliSchemaCommandForError(tool, command)
 	schemaCmd := ""

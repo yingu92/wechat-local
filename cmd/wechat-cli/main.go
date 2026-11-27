@@ -104,6 +104,9 @@ func (s *server) ensure() error {
 	if err != nil {
 		return err
 	}
+	if localPolicyEnabled() && !cfg.Ready() {
+		return fmt.Errorf("local_initialization_required: manually authorize wxkey-local bootstrap, then run wechat-local keychain migrate as the desktop user")
+	}
 	if cfg.DBRoot == "" {
 		root, wxid, err := config.AutoDetectDBRoot()
 		if err != nil {
@@ -155,6 +158,9 @@ func (s *server) ensure() error {
 }
 
 func (s *server) refreshKeysFromWxkey(reason string) error {
+	if localPolicyEnabled() {
+		return fmt.Errorf("local_policy: automatic key extraction is disabled; use manual wxkey-local bootstrap")
+	}
 	if strictReadOnlyMode() {
 		return fmt.Errorf("strict_read_only: automatic key refresh is disabled (%s)", reason)
 	}
@@ -570,6 +576,10 @@ func msgShardWarnings(shards []msgShardDB) []string {
 // ──────────────────── main loop ────────────────────
 
 func main() {
+	if err := applyLocalProcessPolicy(); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
 	if maybeRunCLI(os.Args[1:]) {
 		return
 	}

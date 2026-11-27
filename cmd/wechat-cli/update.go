@@ -34,6 +34,10 @@ type updateOptions struct {
 }
 
 func runUpdateCLI(args []string, opts cliOptions) {
+	if localPolicyEnabled() {
+		exitCLIError(opts, 1, "local_policy", "remote-script updates are disabled; rebuild from reviewed source", "update", "update")
+		return
+	}
 	if opts.StrictReadOnly || strictReadOnlyMode() {
 		exitCLIError(opts, 1, "strict_read_only_blocked", "update downloads and installs local files; rerun without strict read-only mode", "update", "update")
 		return
@@ -128,6 +132,9 @@ func updateArgValue(args []string, idx *int, name string) (string, error) {
 }
 
 func runReleaseUpdate(opts updateOptions) (map[string]any, error) {
+	if localPolicyEnabled() {
+		return nil, fmt.Errorf("local_policy: remote-script updates are disabled; rebuild from reviewed source")
+	}
 	if strictReadOnlyMode() {
 		return nil, fmt.Errorf("strict_read_only_blocked: update writes local files")
 	}

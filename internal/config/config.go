@@ -50,7 +50,7 @@ func dir() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	d := filepath.Join(h, ".config", "wxcli")
+	d := filepath.Join(h, ".config", "wechat-local")
 	if err := validateHomeConfigComponents(filepath.Join(d, "config.json")); err != nil {
 		return "", err
 	}

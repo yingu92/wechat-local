@@ -18,7 +18,7 @@ type Record struct {
 	UpdatedAt     string            `json:"updated_at"`
 }
 
-const service = "com.r266.wechat-cli.runtime-keys.v1"
+const service = "com.yingu.wechat-local.runtime-keys.v1"
 
 func Account(dbRoot, wxid string) string {
 	h := sha256.Sum256([]byte(strings.TrimSpace(dbRoot) + "\x00" + strings.TrimSpace(wxid)))

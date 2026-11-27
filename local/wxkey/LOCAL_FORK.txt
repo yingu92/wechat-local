@@ -1,0 +1,4 @@
+Vendored from https://github.com/r266-tech/wxkey
+Upstream commit: 606afbb985d511befedd0f696b18e1215cf9116f
+Modified for manual authorization, no stored admin passwords, isolated paths, and public-output redaction.
+Do not run upstream install or setup instructions. See the root README.md.
