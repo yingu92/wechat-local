@@ -1124,7 +1124,32 @@ func openManagedShadowRoot(rootPath string) (*os.Root, error) {
 		_ = shadowRoot.Close()
 		return nil, fmt.Errorf("shadow parent changed during validation")
 	}
+	// Manual bootstrap starts as root, but cloning and codesigning intentionally
+	// run as the desktop user. A newly created 0755 root-owned workspace would
+	// make those steps fail. Change only the verified managed root, never its
+	// ancestors or arbitrary paths.
+	if os.Geteuid() == 0 {
+		uid, gid, ok := invokingUserIDs()
+		if !ok || uid == 0 {
+			_ = shadowRoot.Close()
+			return nil, fmt.Errorf("refusing shadow workspace without a verified desktop user")
+		}
+		if err := setShadowWorkspaceOwner(shadowRoot, uid, gid); err != nil {
+			_ = shadowRoot.Close()
+			return nil, err
+		}
+	}
 	return shadowRoot, nil
+}
+
+func setShadowWorkspaceOwner(root *os.Root, uid, gid int) error {
+	if err := root.Chown(".", uid, gid); err != nil {
+		return fmt.Errorf("set shadow workspace owner: %w", err)
+	}
+	if err := root.Chmod(".", 0o700); err != nil {
+		return fmt.Errorf("protect shadow workspace: %w", err)
+	}
+	return nil
 }
 
 func stageAndPublishShadowWeChat(path string, build func(string) error) error {

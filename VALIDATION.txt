@@ -27,3 +27,10 @@ that a password is required. Mac native control was blocked by the lock screen.
 
 Not verified: bootstrap on this Mac; account read; incremental capture; screen
 lock persistence; unattended recovery; published binary reproducibility.
+
+Bootstrap failure follow-up:
+Observed managed shadow workspace owned by root with mode 0755, while cloning
+runs as the desktop user; no DB-key config was created. Fixed initialization
+to give only the verified managed workspace to the desktop user with mode 0700.
+Helper tests, the new real-directory regression fixture, and go vet passed.
+Actual root bootstrap and message reading still require a successful retry.

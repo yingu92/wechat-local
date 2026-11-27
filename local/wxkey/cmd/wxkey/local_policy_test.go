@@ -1,9 +1,45 @@
 package main
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
+
+func TestShadowWorkspaceRemainsWritableByInvokingUser(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "managed-workspace")
+	if err := os.Mkdir(path, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	root, err := os.OpenRoot(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer root.Close()
+	if err := setShadowWorkspaceOwner(root, os.Getuid(), os.Getgid()); err != nil {
+		t.Fatal(err)
+	}
+	info, err := root.Stat(".")
+	if err != nil || info.Mode().Perm() != 0o700 {
+		t.Fatalf("workspace permissions: %v %v", info, err)
+	}
+	// Exercise the subsequent operation on a real private directory, rather than
+	// merely asserting that the ownership helper was called.
+	if err := root.Mkdir("WeChat-shadow-home", 0o700); err != nil {
+		t.Fatal(err)
+	}
+	f, err := root.OpenFile("WeChat-shadow-home/synthetic-db", os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.Write([]byte("synthetic fixture")); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.Close(); err != nil {
+		t.Fatal(err)
+	}
+}
 
 func TestLocalPublicOutputRedactsNestedSecrets(t *testing.T) {
 	v := map[string]any{"results": []any{map[string]any{"key_hex": "private-db-key", "db_rel": "contact.db"}}, "image_key": map[string]any{"key": "private-image-key"}}
